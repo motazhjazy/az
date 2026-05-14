@@ -1,0 +1,757 @@
+以下是您要求的游戏网站“motaz Dev”的HTML代码。它包含三款支持鼠标、键盘和触控的游戏（动作射击、体育点球、躲避球），并带有动态界面和游戏指引。
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>motaz Dev | ألعاب حركية حربية رياضية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* تحسين اللمس */
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Tahoma', 'Poppins', system-ui, -apple-system, 'Cairo', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            color: #f0f3fa;
+        }
+
+        /* متحركات الموقع العامة */
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 2px #00a6ff, 0 0 4px #00a6ff; box-shadow: 0 0 5px rgba(0,166,255,0.3);}
+            100% { text-shadow: 0 0 12px #3eff9e, 0 0 20px #3eff9e; box-shadow: 0 0 20px rgba(62,255,158,0.6);}
+        }
+
+        @keyframes floatBg {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(10, 18, 30, 0.55);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 20px 25px 35px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* الهيدر المتحرك */
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, #FFF88C, #A3FFBE, #3BC9FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            animation: glowPulse 2s infinite alternate;
+            display: inline-block;
+            padding: 0 20px;
+        }
+
+        .hero h1 span {
+            font-size: 1.2rem;
+            background: none;
+            color: #aaf0ff;
+            text-shadow: 0 0 6px cyan;
+        }
+
+        .badge {
+            margin-top: 10px;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-weight: bold;
+        }
+
+        /* شبكة الألعاب */
+        .games-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .game-card {
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 20px 18px 25px;
+            flex: 1;
+            min-width: 320px;
+            max-width: 500px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(80, 180, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: #3effb0;
+            box-shadow: 0 25px 40px rgba(0,255,170,0.2);
+        }
+
+        .game-title {
+            font-size: 1.9rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 12px;
+            background: linear-gradient(120deg, #ffd966, #ffb347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            background: #00000030;
+            border-radius: 28px;
+            padding: 8px;
+        }
+
+        canvas {
+            background: #11161f;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            width: 100%;
+            height: auto;
+            cursor: crosshair;
+            touch-action: none; /* تحسين اللمس */
+            display: block;
+            margin: 0 auto;
+        }
+
+        .instructions {
+            background: #0f172ad9;
+            padding: 12px 15px;
+            border-radius: 24px;
+            margin: 15px 0 10px;
+            font-size: 0.85rem;
+            border-right: 4px solid #3eff9e;
+            line-height: 1.5;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #00000055;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .btn-reset {
+            background: linear-gradient(95deg, #ff4757, #ff6a4b);
+            border: none;
+            padding: 6px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-reset:hover {
+            transform: scale(1.02);
+            background: linear-gradient(95deg, #ff6a4b, #ff8c4b);
+            box-shadow: 0 0 12px #ff884d;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 45px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 700px) {
+            .games-grid {
+                gap: 20px;
+            }
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+            .game-title {
+                font-size: 1.6rem;
+            }
+            .instructions {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="hero">
+        <h1>🎮 motaz Dev <span>|  ألعاب حركية • حربية • رياضية</span></h1>
+        <div class="badge">🔥 تفاعل بالماوس / لمس / كيبورد 🔥</div>
+    </div>
+
+    <div class="games-grid">
+        <!-- لعبة حربية: قناص المتحركين (War Action) -->
+        <div class="game-card">
+            <div class="game-title">⚔️ WAR STRIKE ⚔️</div>
+            <div class="canvas-container">
+                <canvas id="warCanvas" width="500" height="300" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/300"></canvas>
+            </div>
+            <div class="instructions">
+                <p>🎯 <strong>تعليمات الحرب:</strong> إضغط (ماوس/لمس) على الأعداء المتحركين للقضاء عليهم.</p>
+                <p>⌨️ <strong>الكيبورد:</strong> أسهم ← → ↑ ↓ لتحريك المؤشر، ثم إضغط [Enter] لإطلاق النار.</p>
+                <p>💥 كل إصابة +10 نقاط، يظهر عدو جديد. العب بسرعة!</p>
+            </div>
+            <div class="score-board">
+                <span>🔥 النقاط: <span id="warScore">0</span></span>
+                <button class="btn-reset" id="resetWarBtn">إعادة تحميل القتال</button>
+            </div>
+        </div>
+
+        <!-- لعبة رياضية: ركلة جزاء (Penalty Kick) -->
+        <div class="game-card">
+            <div class="game-title">🥅  ركلة جزاء  ⚽</div>
+            <div class="canvas-container">
+                <canvas id="sportsCanvas" width="500" height="300" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/300"></canvas>
+            </div>
+            <div class="instructions">
+                <p>⚽ <strong>طريقة اللعب:</strong> سجل في المرمى! اضغط على يسار/وسط/يمين المرمى (على الكانفاس).</p>
+                <p>⌨️ <strong>كيبورد:</strong> إضغط [L] ليسار , [C] للوسط , [R] لليمين لتسديد الركلة.</p>
+                <p>🧤 الحارس يتحرك عشوائيًا، سجل 5 أهداف للإنتصار!</p>
+            </div>
+            <div class="score-board">
+                <span>🎯 الأهداف: <span id="goalsCount">0</span> / 5</span>
+                <span>💢 المحاولات: <span id="attemptsCount">0</span></span>
+                <button class="btn-reset" id="resetSportsBtn">إعادة المباراة</button>
+            </div>
+        </div>
+
+        <!-- لعبة حركية: تجنب الصواريخ (Action Dodge) -->
+        <div class="game-card">
+            <div class="game-title">🌀  DODGE MISSILES  🌀</div>
+            <div class="canvas-container">
+                <canvas id="dodgeCanvas" width="500" height="300" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/300"></canvas>
+            </div>
+            <div class="instructions">
+                <p>🏃 <strong>حركية وتفاعل:</strong> حرك الفأرة/إصبعك يمين ويسار لتحريك الدرع السفلي.</p>
+                <p>⌨️ <strong>الكيبورد:</strong> أسهم ← → لتفادي الصواريخ المتساقطة. كل صاروخ يتم تجنبه +1 نقطة.</p>
+                <p>💀 إذا اصطدمت تنتهي اللعبة، اضغط إعادة التشغيل.</p>
+            </div>
+            <div class="score-board">
+                <span>🏆 نقاط النجاة: <span id="dodgeScore">0</span></span>
+                <button class="btn-reset" id="resetDodgeBtn">إعادة اللعبة</button>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        motaz Dev 🎮 | متوافق مع الموبايل - ماوس - كيبورد | ألعاب حربية رياضية حركية
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------
+    // 1. WAR GAME (Shooting gallery + keyboard crosshair)
+    // ------------------------------------------------------------
+    const warCanvas = document.getElementById('warCanvas');
+    const ctxWar = warCanvas.getContext('2d');
+    let warScore = 0;
+    const warScoreSpan = document.getElementById('warScore');
+    let enemies = [];
+    let crosshairX = warCanvas.width/2;
+    let crosshairY = warCanvas.height/2;
+    let warAnimationId = null;
+    let warActive = true;
+
+    // Enemy class
+    class Enemy {
+        constructor(x, y, radius, speedX) {
+            this.x = x;
+            this.y = y;
+            this.radius = radius || 14;
+            this.speedX = speedX || (Math.random() * 1.2 + 0.6);
+            this.color = `hsl(${Math.random() * 40 + 340}, 70%, 55%)`;
+        }
+        draw() {
+            ctxWar.beginPath();
+            ctxWar.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+            ctxWar.fillStyle = this.color;
+            ctxWar.fill();
+            ctxWar.strokeStyle = 'black';
+            ctxWar.lineWidth = 2;
+            ctxWar.stroke();
+            ctxWar.fillStyle = 'white';
+            ctxWar.font = 'bold 14px monospace';
+            ctxWar.fillText('💀', this.x-8, this.y-6);
+        }
+        update() {
+            this.x += this.speedX;
+            if(this.x + this.radius > warCanvas.width) { this.speedX = -Math.abs(this.speedX); this.x = warCanvas.width - this.radius; }
+            if(this.x - this.radius < 0) { this.speedX = Math.abs(this.speedX); this.x = this.radius; }
+        }
+    }
+
+    function initWar() {
+        enemies = [];
+        for(let i=0; i<5; i++) {
+            let radius = 13;
+            let x = Math.random() * (warCanvas.width - 2*radius) + radius;
+            let y = Math.random() * (warCanvas.height - 70) + 35;
+            let speed = (Math.random() * 1.4 + 0.5) * (Math.random()>0.5?1:-1);
+            enemies.push(new Enemy(x, y, radius, speed));
+        }
+        warScore = 0;
+        updateWarScore();
+        crosshairX = warCanvas.width/2;
+        crosshairY = warCanvas.height/2;
+    }
+
+    function updateWarScore() {
+        warScoreSpan.innerText = warScore;
+    }
+
+    function addNewEnemy() {
+        let radius = 13;
+        let x = Math.random() * (warCanvas.width - 2*radius) + radius;
+        let y = Math.random() * (warCanvas.height - 70) + 35;
+        let speed = (Math.random() * 1.4 + 0.5) * (Math.random()>0.5?1:-1);
+        enemies.push(new Enemy(x, y, radius, speed));
+        if(enemies.length > 8) enemies.shift();
+    }
+
+    function shootAt(clickX, clickY) {
+        for(let i=0; i<enemies.length; i++) {
+            const e = enemies[i];
+            const dx = clickX - e.x;
+            const dy = clickY - e.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if(dist < e.radius) {
+                enemies.splice(i,1);
+                warScore += 10;
+                updateWarScore();
+                addNewEnemy();
+                break;
+            }
+        }
+    }
+
+    function drawWarGame() {
+        if(!warActive) return;
+        ctxWar.clearRect(0,0,warCanvas.width,warCanvas.height);
+        ctxWar.fillStyle = "#0a0f1f";
+        ctxWar.fillRect(0,0,warCanvas.width,warCanvas.height);
+        // رسم أرضية حربية
+        ctxWar.strokeStyle = "#3eff9e77";
+        ctxWar.lineWidth = 1;
+        for(let i=0;i<3;i++) ctxWar.strokeRect(10+i*5,10+i*4, warCanvas.width-20-i*8, warCanvas.height-20-i*8);
+        enemies.forEach(e => { e.update(); e.draw(); });
+        // رسم crosshair
+        ctxWar.beginPath();
+        ctxWar.arc(crosshairX, crosshairY, 9, 0, Math.PI*2);
+        ctxWar.strokeStyle = "#ffff66";
+        ctxWar.lineWidth = 2;
+        ctxWar.stroke();
+        ctxWar.beginPath();
+        ctxWar.moveTo(crosshairX-16, crosshairY);
+        ctxWar.lineTo(crosshairX-6, crosshairY);
+        ctxWar.moveTo(crosshairX+6, crosshairY);
+        ctxWar.lineTo(crosshairX+16, crosshairY);
+        ctxWar.moveTo(crosshairX, crosshairY-16);
+        ctxWar.lineTo(crosshairX, crosshairY-6);
+        ctxWar.moveTo(crosshairX, crosshairY+6);
+        ctxWar.lineTo(crosshairX, crosshairY+16);
+        ctxWar.stroke();
+        ctxWar.fillStyle = "white";
+        ctxWar.font = "bold 12px monospace";
+        ctxWar.fillText("🎯", crosshairX-4, crosshairY-4);
+        warAnimationId = requestAnimationFrame(drawWarGame);
+    }
+
+    function getWarCoords(e) {
+        const rect = warCanvas.getBoundingClientRect();
+        const scaleX = warCanvas.width / rect.width;
+        const scaleY = warCanvas.height / rect.height;
+        let clientX, clientY;
+        if(e.touches) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+            e.preventDefault();
+        } else {
+            clientX = e.clientX;
+            clientY = e.clientY;
+        }
+        let canvasX = (clientX - rect.left) * scaleX;
+        let canvasY = (clientY - rect.top) * scaleY;
+        canvasX = Math.min(Math.max(0, canvasX), warCanvas.width);
+        canvasY = Math.min(Math.max(0, canvasY), warCanvas.height);
+        return { x: canvasX, y: canvasY };
+    }
+
+    function warMouseHandler(e) {
+        e.preventDefault();
+        const {x, y} = getWarCoords(e);
+        shootAt(x, y);
+    }
+    function warTouchHandler(e) {
+        e.preventDefault();
+        if(e.touches.length) {
+            const {x, y} = getWarCoords(e);
+            shootAt(x, y);
+        }
+    }
+    function warKeyHandler(e) {
+        const key = e.key;
+        if(key === 'ArrowUp') crosshairY = Math.max(20, crosshairY - 15);
+        if(key === 'ArrowDown') crosshairY = Math.min(warCanvas.height-20, crosshairY + 15);
+        if(key === 'ArrowLeft') crosshairX = Math.max(20, crosshairX - 15);
+        if(key === 'ArrowRight') crosshairX = Math.min(warCanvas.width-20, crosshairX + 15);
+        if(key === 'Enter') {
+            e.preventDefault();
+            shootAt(crosshairX, crosshairY);
+        }
+    }
+
+    function resetWar() {
+        initWar();
+        warScore = 0;
+        updateWarScore();
+    }
+
+    function startWar() {
+        initWar();
+        warActive = true;
+        if(warAnimationId) cancelAnimationFrame(warAnimationId);
+        warAnimationId = requestAnimationFrame(drawWarGame);
+        warCanvas.addEventListener('click', warMouseHandler);
+        warCanvas.addEventListener('mousedown', (e) => e.preventDefault());
+        warCanvas.addEventListener('touchstart', warTouchHandler);
+        warCanvas.addEventListener('touchmove', (e) => e.preventDefault());
+        window.addEventListener('keydown', warKeyHandler);
+        document.getElementById('resetWarBtn').addEventListener('click', () => resetWar());
+    }
+
+    // ------------------------------------------------------------
+    // 2. SPORTS GAME (Penalty Kick - mouse & keyboard)
+    // ------------------------------------------------------------
+    const sportsCanvas = document.getElementById('sportsCanvas');
+    const ctxSport = sportsCanvas.getContext('2d');
+    let goals = 0, attempts = 0;
+    const goalsSpan = document.getElementById('goalsCount');
+    const attemptsSpan = document.getElementById('attemptsCount');
+    let sportLock = false;  // لمنع تكرار التسديد أثناء عرض النتيجة
+    let resultMessage = "";
+    let messageTimer = null;
+
+    function updateSportUI() {
+        goalsSpan.innerText = goals;
+        attemptsSpan.innerText = attempts;
+    }
+
+    function drawGoal() {
+        ctxSport.clearRect(0,0,sportsCanvas.width,sportsCanvas.height);
+        ctxSport.fillStyle = "#1b4d2e";
+        ctxSport.fillRect(0,0,sportsCanvas.width,sportsCanvas.height);
+        // مرمى
+        ctxSport.fillStyle = "#c7b28b";
+        ctxSport.fillRect(40, 50, sportsCanvas.width-80, 140);
+        ctxSport.strokeStyle = "white";
+        ctxSport.lineWidth = 3;
+        ctxSport.strokeRect(40,50,sportsCanvas.width-80,140);
+        // خطوط
+        ctxSport.beginPath();
+        ctxSport.moveTo(sportsCanvas.width/2,50);
+        ctxSport.lineTo(sportsCanvas.width/2,190);
+        ctxSport.stroke();
+        // حارس مرمى
+        let goalieX = sportsCanvas.width/2 + (Math.random() * 70 - 35); // موقف عشوائي ديناميكي لكننا سنرسمه ثابت لكن يعتمد على آخر ركلة
+        ctxSport.fillStyle = "#222";
+        ctxSport.beginPath();
+        ctxSport.ellipse(sportsCanvas.width/2, 125, 28, 45, 0, 0, Math.PI*2);
+        ctxSport.fill();
+        ctxSport.fillStyle = "white";
+        ctxSport.font = "bold 20px";
+        ctxSport.fillText("🧤", sportsCanvas.width/2-16, 135);
+        ctxSport.fillStyle = "gold";
+        ctxSport.font = "bold 18px";
+        ctxSport.fillText("GOAL", sportsCanvas.width/2-30, 220);
+        // عرض الرسالة إذا وجدت
+        if(resultMessage) {
+            ctxSport.fillStyle = "yellow";
+            ctxSport.font = "bold 20px monospace";
+            ctxSport.shadowBlur = 0;
+            ctxSport.fillText(resultMessage, sportsCanvas.width/2-70, 260);
+        }
+        // توجيهات مناطق التسديد
+        ctxSport.fillStyle = "#ffee99";
+        ctxSport.font = "bold 14px";
+        ctxSport.fillText("← يسار", 50, 210);
+        ctxSport.fillText("وسط ↑", sportsCanvas.width/2-20, 210);
+        ctxSport.fillText("يمين →", sportsCanvas.width-80, 210);
+    }
+
+    function shootPenalty(direction) { // direction: 'left', 'center', 'right'
+        if(sportLock) return;
+        sportLock = true;
+        attempts++;
+        // حراسة عشوائية
+        const goalieDir = ['left','center','right'][Math.floor(Math.random()*3)];
+        let isGoal = (direction !== goalieDir);
+        if(isGoal) {
+            goals++;
+            resultMessage = "🥅 GOAL!! 🎉";
+        } else {
+            resultMessage = "😭 تصدي! الحارس عبقري!";
+        }
+        if(goals >= 5) {
+            resultMessage = "🏆 فوز! سجلت 5 أهداف! بطل 🏆";
+            // منع زيادة بعد الفوز
+            sportLock = true;
+        }
+        updateSportUI();
+        drawGoal();
+        setTimeout(() => {
+            resultMessage = "";
+            sportLock = false;
+            if(goals >= 5) {
+                // بدون محاولات إضافية
+            }
+            drawGoal();
+        }, 1200);
+        drawGoal();
+    }
+
+    function sportsCanvasClick(e) {
+        if(sportLock) return;
+        const rect = sportsCanvas.getBoundingClientRect();
+        const scaleX = sportsCanvas.width / rect.width;
+        let clientX;
+        if(e.touches) {
+            clientX = e.touches[0].clientX;
+            e.preventDefault();
+        } else clientX = e.clientX;
+        let canvasX = (clientX - rect.left) * scaleX;
+        let direction = 'center';
+        if(canvasX < sportsCanvas.width/3) direction = 'left';
+        else if(canvasX > 2*sportsCanvas.width/3) direction = 'right';
+        else direction = 'center';
+        shootPenalty(direction);
+    }
+
+    function sportsKeyboard(e) {
+        if(sportLock) return;
+        const key = e.key.toLowerCase();
+        if(key === 'l') { shootPenalty('left'); e.preventDefault();}
+        else if(key === 'c') { shootPenalty('center'); e.preventDefault();}
+        else if(key === 'r') { shootPenalty('right'); e.preventDefault();}
+    }
+
+    function resetSports() {
+        goals = 0;
+        attempts = 0;
+        sportLock = false;
+        resultMessage = "";
+        if(messageTimer) clearTimeout(messageTimer);
+        updateSportUI();
+        drawGoal();
+    }
+
+    function initSports() {
+        resetSports();
+        sportsCanvas.addEventListener('click', sportsCanvasClick);
+        sportsCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); sportsCanvasClick(e); });
+        window.addEventListener('keydown', sportsKeyboard);
+        document.getElementById('resetSportsBtn').addEventListener('click', () => resetSports());
+        drawGoal();
+    }
+
+    // ------------------------------------------------------------
+    // 3. DODGE ACTION GAME (keyboard + mouse/touch)
+    // ------------------------------------------------------------
+    const dodgeCanvas = document.getElementById('dodgeCanvas');
+    const ctxDodge = dodgeCanvas.getContext('2d');
+    let dodgeScore = 0;
+    const dodgeScoreSpan = document.getElementById('dodgeScore');
+    let paddleX = dodgeCanvas.width/2 - 40;
+    const PADDLE_W = 80, PADDLE_H = 14;
+    let missiles = [];
+    let gameActive = true;
+    let dodgeAnimId = null;
+    let missileSpawnInterval = null;
+
+    function resetDodgeGame() {
+        gameActive = true;
+        dodgeScore = 0;
+        missiles = [];
+        paddleX = dodgeCanvas.width/2 - PADDLE_W/2;
+        updateDodgeScore();
+        if(missileSpawnInterval) clearInterval(missileSpawnInterval);
+        missileSpawnInterval = setInterval(() => {
+            if(gameActive) {
+                let missile = {
+                    x: Math.random() * (dodgeCanvas.width - 20) + 10,
+                    y: 20,
+                    radius: 8,
+                    speedY: 3 + Math.random() * 2.5
+                };
+                missiles.push(missile);
+                if(missiles.length > 25) missiles.shift();
+            }
+        }, 700);
+    }
+
+    function updateDodgeScore() {
+        dodgeScoreSpan.innerText = dodgeScore;
+    }
+
+    function drawDodge() {
+        if(!dodgeCanvas.isConnected) return;
+        ctxDodge.clearRect(0,0,dodgeCanvas.width,dodgeCanvas.height);
+        ctxDodge.fillStyle = "#03040f";
+        ctxDodge.fillRect(0,0,dodgeCanvas.width,dodgeCanvas.height);
+        // درع السفينة
+        ctxDodge.fillStyle = "#3eff9e";
+        ctxDodge.shadowBlur = 10;
+        ctxDodge.fillRect(paddleX, dodgeCanvas.height - 30, PADDLE_W, PADDLE_H);
+        ctxDodge.fillStyle = "cyan";
+        ctxDodge.fillRect(paddleX+10, dodgeCanvas.height-38, 60, 10);
+        ctxDodge.shadowBlur = 0;
+        // صواريخ
+        for(let i=0; i<missiles.length; i++) {
+            const m = missiles[i];
+            ctxDodge.beginPath();
+            ctxDodge.arc(m.x, m.y, m.radius, 0, Math.PI*2);
+            ctxDodge.fillStyle = "#ff4d4d";
+            ctxDodge.fill();
+            ctxDodge.fillStyle = "orange";
+            ctxDodge.fillRect(m.x-3, m.y-5, 6, 8);
+            m.y += m.speedY;
+        }
+        // إزالة الصواريخ خارج الحدود
+        missiles = missiles.filter(m => m.y + m.radius < dodgeCanvas.height);
+        // فحص التصادم
+        for(let i=0; i<missiles.length; i++) {
+            const m = missiles[i];
+            if(m.y + m.radius > dodgeCanvas.height - 30 && m.x + m.radius > paddleX && m.x - m.radius < paddleX + PADDLE_W) {
+                gameActive = false;
+                if(missileSpawnInterval) clearInterval(missileSpawnInterval);
+                ctxDodge.fillStyle = "red";
+                ctxDodge.font = "bold 30px system-ui";
+                ctxDodge.fillText("GAME OVER", dodgeCanvas.width/2-100, dodgeCanvas.height/2);
+                break;
+            }
+        }
+        if(gameActive) {
+            for(let m of missiles) {
+                if(m.y + m.radius > dodgeCanvas.height) {
+                    dodgeScore++;
+                    updateDodgeScore();
+                    missiles = missiles.filter(miss => miss !== m);
+                    break;
+                }
+            }
+        } else {
+            ctxDodge.fillStyle = "#ffaa44";
+            ctxDodge.font = "bold 24px monospace";
+            ctxDodge.fillText("اضغط 'إعادة'", dodgeCanvas.width/2-100, dodgeCanvas.height/2+50);
+        }
+        if(gameActive) dodgeAnimId = requestAnimationFrame(drawDodge);
+        else cancelAnimationFrame(dodgeAnimId);
+    }
+
+    function movePaddle(clientX) {
+        if(!gameActive) return;
+        const rect = dodgeCanvas.getBoundingClientRect();
+        const scaleX = dodgeCanvas.width / rect.width;
+        let canvasX = (clientX - rect.left) * scaleX;
+        canvasX = Math.min(Math.max(0, canvasX - PADDLE_W/2), dodgeCanvas.width - PADDLE_W);
+        paddleX = canvasX;
+    }
+
+    function dodgeMouseMove(e) {
+        if(!gameActive) return;
+        let clientX = e.clientX;
+        if(e.touches) clientX = e.touches[0].clientX;
+        movePaddle(clientX);
+        e.preventDefault();
+    }
+
+    function dodgeKeyMove(e) {
+        if(!gameActive) return;
+        if(e.key === 'ArrowLeft') {
+            paddleX = Math.max(0, paddleX - 20);
+            e.preventDefault();
+        } else if(e.key === 'ArrowRight') {
+            paddleX = Math.min(dodgeCanvas.width - PADDLE_W, paddleX + 20);
+            e.preventDefault();
+        }
+    }
+
+    function resetDodge() {
+        if(dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
+        if(missileSpawnInterval) clearInterval(missileSpawnInterval);
+        resetDodgeGame();
+        dodgeAnimId = requestAnimationFrame(drawDodge);
+    }
+
+    function initDodge() {
+        resetDodgeGame();
+        dodgeAnimId = requestAnimationFrame(drawDodge);
+        dodgeCanvas.addEventListener('mousemove', dodgeMouseMove);
+        dodgeCanvas.addEventListener('touchmove', dodgeMouseMove);
+        dodgeCanvas.addEventListener('touchstart', (e) => e.preventDefault());
+        window.addEventListener('keydown', dodgeKeyMove);
+        document.getElementById('resetDodgeBtn').addEventListener('click', () => resetDodge());
+    }
+
+    // ------------------------------------------------------------
+    // بدء تشغيل جميع الألعاب عند تحميل الصفحة
+    // ------------------------------------------------------------
+    function setCanvasDimensions() {
+        // ضبط العرض الفعلي للكانفاس
+        warCanvas.setAttribute('width', '500');
+        warCanvas.setAttribute('height', '300');
+        sportsCanvas.setAttribute('width', '500');
+        sportsCanvas.setAttribute('height', '300');
+        dodgeCanvas.setAttribute('width', '500');
+        dodgeCanvas.setAttribute('height', '300');
+        // إعادة تهيئة الموضع للعبة الحرب
+        crosshairX = warCanvas.width/2;
+        crosshairY = warCanvas.height/2;
+        if(warAnimationId) cancelAnimationFrame(warAnimationId);
+        startWar();
+        initSports();
+        initDodge();
+    }
+
+    window.addEventListener('load', () => {
+        setCanvasDimensions();
+    });
+    window.addEventListener('resize', () => {});
+</script>
+</body>
+</html>
+```
